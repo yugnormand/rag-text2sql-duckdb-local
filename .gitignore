@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & config locale
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Données locales (DuckDB, SQLite, CSV exports)
+data/*.duckdb
+data/*.duckdb.wal
+data/*.sqlite*
+data/*.db
+data/*.csv
+!data/.gitkeep
+
+# Outputs / benchmarks / caches locaux
+*.log
+benchmark_results.*
+coverage.xml
+htmlcov/
+.coverage
+
+# Modèles / embeddings téléchargés
+models/
+.ollama/
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Agents (ne pas publier les prompts internes)
+.agents/
+.claude/
+.cursor/
+.copilot/
+

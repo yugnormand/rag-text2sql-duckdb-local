@@ -1,0 +1,15 @@
+# Erzwingt das helle Theme, unabhaengig vom Dark-Mode des Betriebssystems/
+# Browsers. Ohne diese Datei uebernimmt Streamlit bei aktiviertem System-
+# Dark-Mode sein eigenes dunkles Theme, das mit dem in app.py fest codierten
+# hellen Farbschema (OFFWHITE-Hintergrund, NAVY-Text) kollidiert — Ergebnis:
+# heller/weisser Text auf hellem Hintergrund, kaum lesbar.
+[theme]
+base = "light"
+primaryColor = "#065A82"
+backgroundColor = "#F5F7FA"
+secondaryBackgroundColor = "#CADCFC"
+textColor = "#21295C"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
