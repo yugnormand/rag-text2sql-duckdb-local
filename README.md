@@ -1,13 +1,12 @@
 # RAG + Text-to-SQL on DuckDB · 100 % local
 
-
 > **English summary** · [Version française ci-dessous](#pourquoi-ce-prototype)
 
 A fully local pipeline that turns natural-language questions into validated SQL on DuckDB. No cloud calls: all models run through Ollama.
 
 - **Constrained SQL:** a single `SELECT` statement, no DDL/DML, known tables only, run on a read-only connection.
 - **Traceable answers:** the interface shows the generated SQL and the RAG sources used, with their similarity distance.
-- **Measurable accuracy:** a synthetic KPI dataset with injected ground truth and 28 reference questions.
+- **Built for evaluation:** a synthetic KPI dataset with injected ground truth and a catalogue of 57 test questions, many with SQL-computed reference values, plus 7 robustness and security tests. Results are not published yet.
 - **No external vector database:** embeddings are stored and searched directly in DuckDB.
 
 **Quick start**
@@ -68,7 +67,7 @@ Il répond à trois questions :
 **Pas de base vectorielle externe.** La table `doc_chunks` tient le corpus RAG (texte + vecteur), et la recherche sémantique utilise `array_cosine_distance` natif DuckDB — assez rapide sur un corpus d'une dizaine de documents et évite d'embarquer une extension supplémentaire (type `vss`) dans le conteneur. Si le corpus grossit, l'extension `vss` avec un index HNSW serait l'évolution naturelle.
 
 **Deux sources de données.**
-- `kpi` — jeu synthétique de 384 lignes (24 mois × 4 régions × 4 catégories) **avec vérité terrain injectée** : trois scénarios causaux documentés (recul concurrentiel régional, choc de coûts matière, saisonnalité Q4). Permet d'évaluer objectivement si le pipeline retrouve la bonne cause.
+- `kpi` — jeu synthétique de 384 lignes (24 mois × 4 régions × 4 catégories) **avec vérité terrain injectée** : quatre scénarios causaux documentés (recul concurrentiel en région Sud, choc de coûts Hardware, saisonnalité de fin d'année, perturbation logistique temporaire en région Est). Permet d'évaluer objectivement si le pipeline retrouve la bonne cause.
 - `procurement` — dataset Kaggle public *Procurement KPI Analysis Dataset*, 777 bons de commande, fournisseurs et catégories réels. Pas de vérité terrain : sert à la démo sur données réelles, pas à l'évaluation.
 
 ---
@@ -124,9 +123,9 @@ L'UI affiche le SQL généré et les sources RAG utilisées (avec leur distance 
 
 ---
 
-## Évaluation (reproductible)
+## Évaluation
 
-Fichier `EVALUATION_QUESTIONS.md` — 28 questions sur `kpi` et sur les tables importées, chacune avec sa valeur de référence calculée par SQL. Trois critères :
+Le fichier [`EVALUATION_QUESTIONS.md`](EVALUATION_QUESTIONS.md) (en allemand) contient 57 questions sur `kpi`, `procurement` et trois jeux de données importés, dont une grande partie avec une valeur de référence calculée par SQL, ainsi que 7 tests de robustesse et de sécurité. Les résultats ne sont pas encore publiés. Trois critères :
 
 - **Genauigkeit** — exactitude vs. vérité terrain
 - **Time-to-Insight** — délai question → réponse
@@ -138,7 +137,7 @@ Benchmark de modèles disponible : `python3 benchmark_models.py --models llama3.
 
 ## Choix techniques notables
 
-- **Validation SQL stricte** : whitelist de mots-clés, une seule instruction, obligation de référencer une table connue. Rejette `DROP TABLE`, les requêtes multi-instructions, les requêtes hors-sujet.
+- **Validation SQL stricte** : liste de mots-clés interdits, une seule instruction, obligation de référencer une table connue. Rejette `DROP TABLE`, les requêtes multi-instructions, les requêtes hors-sujet.
 - **Routing kpi / procurement** : un seul doc RAG trouvé décide de la table cible — plus simple qu'un classifieur séparé, et vérifiable.
 - **Pas d'extension vectorielle** : `array_cosine_distance` natif DuckDB. Tant que le corpus reste petit (< 100 chunks), c'est suffisant et il n'y a rien à installer.
 - **Préchauffage des modèles** au démarrage (`OLLAMA_WARMUP=1`) pour éviter le cold-start sur la première question.
