@@ -1,5 +1,29 @@
 # RAG + Text-to-SQL on DuckDB · 100 % local
 
+
+> **English summary** · [Version française ci-dessous](#pourquoi-ce-prototype)
+
+A fully local pipeline that turns natural-language questions into validated SQL on DuckDB. No cloud calls: all models run through Ollama.
+
+- **Constrained SQL:** a single `SELECT` statement, no DDL/DML, known tables only, run on a read-only connection.
+- **Traceable answers:** the interface shows the generated SQL and the RAG sources used, with their similarity distance.
+- **Measurable accuracy:** a synthetic KPI dataset with injected ground truth and 28 reference questions.
+- **No external vector database:** embeddings are stored and searched directly in DuckDB.
+
+**Quick start**
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8501. The first launch downloads about 2.3 GB of models.
+
+The interface is currently labelled in German, and the detailed documentation is in French.
+
+**License:** MIT
+
+---
+
 > Un pipeline conversationnel pour l'exploration de données d'entreprise : une question en langage naturel devient une requête SQL vérifiée, exécutée sur une base DuckDB, avec traçabilité RAG. Aucun appel cloud. Modèles locaux via Ollama.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue) ![DuckDB](https://img.shields.io/badge/DuckDB-native-yellow) ![Ollama](https://img.shields.io/badge/Ollama-local-black) ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B)
