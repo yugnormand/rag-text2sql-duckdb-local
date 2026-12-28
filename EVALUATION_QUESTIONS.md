@@ -1,6 +1,6 @@
 # Testfragen für den KI-Assistenten — Evaluations-Fragenkatalog
 
-> Vorbereitung für Phase 5 (vergleichende Evaluation BI-Dashboard vs. KI-Assistent).
+> Fragenkatalog für die vergleichende Evaluation BI-Dashboard vs. KI-Assistent.
 > Fragen bewusst auf Deutsch, da sie direkt so ins Eingabefeld des KI-Assistenten
 > kopiert werden können.
 
@@ -14,7 +14,7 @@ verwendeten RAG-Quellen sind über die beiden Expander unter der Antwort einsehb
 bei Auffälligkeiten dort nachsehen, bevor "❌" notiert wird (das hilft, echte Bugs
 von Bewertungsfehlern des Modells zu unterscheiden).
 
-Kategorie 2 (kausale Fragen auf `kpi`) ist die wichtigste für Phase 5: nur dort
+Kategorie 2 (kausale Fragen auf `kpi`) ist die wichtigste für die Evaluation: nur dort
 existiert eine dokumentierte Ground Truth, gegen die die Antwort objektiv geprüft
 werden kann.
 
@@ -42,7 +42,7 @@ Prüft die reine Text-zu-SQL-Fähigkeit, ohne RAG-Begründung.
 | 1.5 | Was ist die durchschnittliche Lieferzeit bei Electronics-Bestellungen? | procurement | | |
 | 1.6 | Wie hoch ist die durchschnittliche Einsparung durch Verhandlung bei Gamma_Co? | procurement | | |
 
-## 2. Kausale Fragen (RAG-Begründung, nur `kpi` — Kern von Phase 5)
+## 2. Kausale Fragen (RAG-Begründung, nur `kpi` — Kern der Evaluation)
 
 Prüft, ob der Assistent die richtige Geschäftsnotiz findet und korrekt zitiert.
 "Erwartet" = wonach in der Antwort gesucht werden soll (Szenario, Zahl, ohne
@@ -125,7 +125,7 @@ nicht pauschal als Fehler.
 
 Zweck: Belegen, dass der Assistent **ohne Code-Änderung** auf neuen, vorher unbekannten
 Tabellen funktioniert (Import → automatische Schema-Beschreibung → Frage in natürlicher Sprache).
-Dieser Abschnitt liefert die Ergebnisse für das Kapitel „Evaluation" / „Flexibilität" im Bericht.
+Dieser Abschnitt prüft die Flexibilität gegenüber neuen Datenquellen.
 Die Referenzwerte sind per SQL direkt auf der DuckDB-Datei berechnet (Stand 2026-11-16).
 
 ### Getestete Datensätze
@@ -145,7 +145,7 @@ Die Referenzwerte sind per SQL direkt auf der DuckDB-Datei berechnet (Stand 2026
    (Modus **auto**), um die Erkennung zu prüfen.
 3. Frage eintragen. Notieren: Antwort korrekt? (✅ / ⚠️ / ❌), Gesamtdauer (Zeile „Dauer"),
    Modell (`OLLAMA_MODEL`, `OLLAMA_SQL_MODEL`) und Hardware.
-4. Rechte Spalte **BI-Ansicht** gegen die Antwort halten (Screenshot für den Bericht: links Antwort,
+4. Rechte Spalte **BI-Ansicht** gegen die Antwort halten (optional als Screenshot: links Antwort,
    rechts Diagramm). Für den Vergleich BI ↔ KI zusätzlich die Seite **Reale Daten** mit dem
    gleichen Datensatz öffnen (Auswahl „Datensatz").
 
@@ -207,11 +207,11 @@ nicht pauschal ❌.
 | 6.4.6 | Import derselben Datei ein zweites Mal ohne „ersetzen" | Fehlermeldung „Tabelle existiert bereits", keine Doppelung | | |
 | 6.4.7 | Import einer Datei mit reserviertem Namen (z. B. `kpi`) | Fehlermeldung, bestehende Tabelle unverändert | | |
 
-### 6.5 Bekannte Eigenschaften der Testdaten (für Bericht / Limitationen)
+### 6.5 Bekannte Eigenschaften der Testdaten (Limitationen)
 
 - `superstore_1`: `order_date` und `ship_date` liegen im Format TT-MM-JJJJ als **Text** vor. Beim Import vom
   2026-11-05 wurden sie noch nicht als Datum erkannt (Zeitfragen nur über `order_year` / `order_month`). Die Datumserkennung
-  wurde am 2026-11-16 verbessert (siehe Log); nach erneutem Import mit "ersetzen" sind beide Spalten `DATE`
+  wurde am 2026-11-16 verbessert; nach erneutem Import mit "ersetzen" sind beide Spalten `DATE`
   (2012-01-01 bis 2015-12-31).
 - `e_commerce_sales_analytics`: `order_date` liegt im Format M/T/JJJJ als Text vor (nach erneutem Import `DATE`) und läuft
   pro Zeile einen Tag weiter (2022-01-01 bis 2035-09-09, synthetisch). Zeitfragen sind daher nicht aussagekräftig und
@@ -221,28 +221,3 @@ nicht pauschal ❌.
   Durchschnitte beziehen sich nur auf vorhandene Werte.
 - Alle drei Datensätze sind für Ursachenfragen ohne externen Kontext ausgelegt: Erwartet werden Zusammenhänge in den
   Daten, keine erfundenen Gründe (vgl. Abschnitt 3).
-
----
-
-## Bereits gefundene/behobene Probleme (Log)
-
-| Datum | Frage | Problem | Fix |
-|---|---|---|---|
-| 2026-09-2x | „Wie hoch war der Gesamtumsatz im Jahr 2025?" | Antwort „NaN" — generiertes SQL filterte Datum falsch (`date = 2025` statt Jahres-Extraktion) | SQL-Prompt um explizite Datumsfilter-Regel + Beispiel ergänzt; zusätzlich Hinweis-Text bei leerem/NULL-Ergebnis, damit der Assistent nicht faelschlich „Datenbankfehler" vermutet statt einen SQL-Filterfehler zu erkennen. Verifiziert: liefert jetzt `10.811.495,00 €`. |
-| 2026-10-19 | Rückmeldung des Professors zur Methodik | Ein einziger Modellaufruf auf `procurement` und „keine Ursachen ohne Kontext" waren zu eng gefasst: Der Betreuer erwartet sprachliche Antworten und Zusammenhänge **innerhalb** der Daten (Korrelationen, Plausibilitätsprüfung Kausalität) | Warum-Fragen auf `procurement` laufen jetzt über `driver_analysis.py` (Mengen-/Preiseffekt, Beitrag je Lieferant/Warengruppe/Status, Pearson-r) + LLM-Antwort mit Prämissen-Check und Korrelation-vs-Kausalität-Prompt. Evaluation um Flexibilität und Messmethode ergänzt. |
-| 2026-11-02 | Geschwindigkeit, weitere Datenquellen, Vergleichsansicht | CPU-Antwortzeit (ca. 2 Min.) war zu lang; nur zwei feste Tabellen; Antwort und BI-Sicht nicht direkt vergleichbar | Modelle per `OLLAMA_MODEL`/`OLLAMA_SQL_MODEL` konfigurierbar, Warm-up beim Start, `benchmark_models.py` (Referenzwerte zur Laufzeit aus der DB); CSV/Excel-Import als DuckDB-Tabellen mit automatischer Schema-Beschreibung und SQL-Sandbox; KI-Assistent zweispaltig mit passender BI-Ansicht (Filter aus der Frage abgeleitet). Noch nicht mit echtem Ollama getestet. |
-| 2026-11-12 | Start über Docker | `entrypoint.sh` öffnete die Datenbank schreibgeschützt und rief `init_schema` (CREATE) auf → RAG-Indizierung brach beim Start ab, Warm-up lief nicht | Schreibverbindung für `init_schema`, danach schreibgeschütztes Zählen. |
-| 2026-11-16 | Seite „Reale Daten" | Zeigte nur den Kaggle-Datensatz `procurement`, importierte Tabellen waren dort nicht auswählbar | Auswahl „Datensatz": Kaggle oder importierte Tabelle; generische Ansicht mit Filtern (Kategorien, Zeitraum), Kennzahlen, Diagrammen und Rohdaten. Seite umbenannt in „Reale Daten". |
-| 2026-11-16 | KI-Assistent, Eingabefeld | Beim Einfügen einer neuen Frage und Klick auf „Fragen" sprang das Feld auf die vorherige Frage zurück | Feld mit festem `key` in einem Formular (Übernahme erst bei Enter/„Fragen"). |
-| 2026-11-16 | Import superstore / E-Commerce | Datumsspalten (TT-MM-JJJJ bzw. M/T/JJJJ) blieben Text: kein Zeitverlauf, Jahresfilter nur über Zusatzspalten | `custom_tables._to_date` neu: Reihenfolge Tag/Monat wird **aus den Daten abgeleitet** (Wert > 12; sonst Zeilenreihenfolge; sonst "mehrdeutig", Tag zuerst); zusätzlich JJJJ-MM-TT, Punkt/Strich/Schrägstrich, Uhrzeit, 2-stellige Jahre (nur bei Spaltennamen wie "datum"), Monatsnamen, JJJJMMTT, ISO 8601. Import-Seite zeigt das erkannte Format, warnt bei Mehrdeutigkeit und bietet manuelle Auswahl. Verifiziert an den vorhandenen Werten: superstore 2012-01-01 bis 2015-12-31, e-commerce 2022-01-01 bis 2035-09-09. |
-
----
-
-## Nächster Schritt
-
-Sobald diese Fragen getestet sind (v. a. Kategorie 2), sind die Ergebnisse die
-Rohdaten für **Phase 5** — vergleichende Evaluation nach den vier definierten
-Kriterien: Exaktheit ggü. Ground Truth bzw. Referenz-SQL, Time-to-Insight, Zuverlässigkeit,
-Flexibilität (freie Fragen, Abschnitt 5). Siehe
-`PHASE5_EVALUATION.md` für die Vorlage, in der diese Kriterien pro Szenario
-strukturiert erfasst werden (BI-Dashboard vs. KI-Assistent nebeneinander).
